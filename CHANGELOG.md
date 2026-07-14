@@ -9,6 +9,7 @@
 - Upgrade the embedded legacy PDF.js viewer from 3.1.81 to 6.1.200.
 - Require VS Code 1.95 or newer for the Chromium features used by the current viewer.
 - Modernize the build and extension integration, and add document lifecycle and custom-editor integration tests.
+- Support installation in remote workspace extension hosts while retaining local compatibility.
 
 ## 1.2.2 (2022/12/23)
 

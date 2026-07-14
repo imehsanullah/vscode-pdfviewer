@@ -18,6 +18,7 @@ The **Highlight** and **Draw** buttons activate their tools without covering the
 ## Requirements
 
 - VS Code 1.95 or newer
+- Local and SSH/remote workspaces are supported
 
 This version embeds the legacy distribution of PDF.js 6.1.200. The legacy build targets the Chromium version available in supported VS Code releases while retaining PDF.js' current annotation editor.
 
