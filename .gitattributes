@@ -1,0 +1,5 @@
+# Preserve formatting in generated and third-party PDF.js release artifacts.
+lib/build/** -whitespace
+lib/web/viewer.mjs -whitespace
+lib/web/images/** -whitespace
+lib/web/wasm/LICENSE_* -whitespace

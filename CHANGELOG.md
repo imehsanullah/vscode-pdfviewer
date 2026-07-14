@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+- Add text and freehand highlighting using the PDF.js annotation editor.
+- Use split Highlight and Draw controls so their settings panels stay closed until requested.
+- Save annotations through VS Code, including Save As, Revert File, hot-exit backup, and keyboard shortcuts.
+- Preserve the page and zoom when a clean PDF changes on disk, and warn before replacing unsaved annotations.
+- Upgrade the embedded legacy PDF.js viewer from 3.1.81 to 6.1.200.
+- Require VS Code 1.95 or newer for the Chromium features used by the current viewer.
+- Modernize the build and extension integration, and add document lifecycle and custom-editor integration tests.
+
 ## 1.2.2 (2022/12/23)
 
 - Fix about rendering Unicode characters

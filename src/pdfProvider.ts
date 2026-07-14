@@ -1,49 +1,85 @@
 import * as vscode from 'vscode';
+import { PdfDocument } from './pdfDocument';
 import { PdfPreview } from './pdfPreview';
 
-export class PdfCustomProvider implements vscode.CustomReadonlyEditorProvider {
+export class PdfCustomProvider
+  implements vscode.CustomEditorProvider<PdfDocument>, vscode.Disposable
+{
   public static readonly viewType = 'pdf.preview';
 
-  private readonly _previews = new Set<PdfPreview>();
-  private _activePreview: PdfPreview | undefined;
+  private readonly previews = new Set<PdfPreview>();
+  private readonly onDidChangeEmitter = new vscode.EventEmitter<
+    vscode.CustomDocumentContentChangeEvent<PdfDocument>
+  >();
+
+  public readonly onDidChangeCustomDocument = this.onDidChangeEmitter.event;
 
   constructor(private readonly extensionRoot: vscode.Uri) {}
 
-  public openCustomDocument(uri: vscode.Uri): vscode.CustomDocument {
-    return { uri, dispose: (): void => {} };
+  public openCustomDocument(
+    uri: vscode.Uri,
+    openContext: vscode.CustomDocumentOpenContext,
+  ): Promise<PdfDocument> {
+    return PdfDocument.create(uri, openContext.backupId, (document) => {
+      this.onDidChangeEmitter.fire({ document });
+    });
   }
 
   public async resolveCustomEditor(
-    document: vscode.CustomDocument,
-    webviewEditor: vscode.WebviewPanel
+    document: PdfDocument,
+    webviewEditor: vscode.WebviewPanel,
   ): Promise<void> {
     const preview = new PdfPreview(
       this.extensionRoot,
-      document.uri,
-      webviewEditor
+      document,
+      webviewEditor,
+      () => vscode.commands.executeCommand('workbench.action.files.save'),
     );
-    this._previews.add(preview);
-    this.setActivePreview(preview);
+    this.previews.add(preview);
+    const viewRegistration = document.addView(preview);
 
     webviewEditor.onDidDispose(() => {
+      viewRegistration.dispose();
       preview.dispose();
-      this._previews.delete(preview);
-    });
-
-    webviewEditor.onDidChangeViewState(() => {
-      if (webviewEditor.active) {
-        this.setActivePreview(preview);
-      } else if (this._activePreview === preview && !webviewEditor.active) {
-        this.setActivePreview(undefined);
-      }
+      this.previews.delete(preview);
     });
   }
 
-  public get activePreview(): PdfPreview {
-    return this._activePreview;
+  public saveCustomDocument(
+    document: PdfDocument,
+    cancellation: vscode.CancellationToken,
+  ): Promise<void> {
+    return document.save(document.uri, cancellation);
   }
 
-  private setActivePreview(value: PdfPreview | undefined): void {
-    this._activePreview = value;
+  public saveCustomDocumentAs(
+    document: PdfDocument,
+    destination: vscode.Uri,
+    cancellation: vscode.CancellationToken,
+  ): Promise<void> {
+    return document.save(destination, cancellation);
+  }
+
+  public revertCustomDocument(
+    document: PdfDocument,
+    cancellation: vscode.CancellationToken,
+  ): Promise<void> {
+    return document.revert(cancellation);
+  }
+
+  public backupCustomDocument(
+    document: PdfDocument,
+    context: vscode.CustomDocumentBackupContext,
+    cancellation: vscode.CancellationToken,
+  ): Promise<vscode.CustomDocumentBackup> {
+    return document.backup(context.destination, cancellation);
+  }
+
+  public dispose(): void {
+    this.onDidChangeEmitter.dispose();
+    for (const preview of this.previews) {
+      preview.dispose();
+    }
+    this.previews.clear();
   }
 }

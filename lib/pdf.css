@@ -1,14 +1,75 @@
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
 }
-#pdf-viewer {
-  display: block;
-  border: none;
-  overflow: hidden;
-  position: absolute;
-  width: 100%;
-  height: 100%;
+
+/* A custom editor already owns the resource, so PDF.js must not replace it. */
+#secondaryOpenFile {
+  display: none !important;
+}
+
+/* Printing is not supported by VS Code/Cursor webviews. */
+#printButton,
+#secondaryPrint {
+  display: none !important;
+}
+
+/* Match the surrounding workbench while retaining PDF.js high-contrast rules. */
+:root {
+  color-scheme: light dark;
+  /* PDF.js combines a pencil and I-beam into one SVG cursor here. Cursor's
+     Chromium renders that literally, so use one native text cursor instead. */
+  --editorHighlight-editing-cursor: text;
+}
+
+body {
+  background: var(--vscode-editor-background, Canvas);
+  color: var(--vscode-editor-foreground, CanvasText);
+}
+
+/* Keep Highlight and Draw visible, with separate tool/settings controls. */
+#toolbarViewerRight > .vscodePinnedEditorTool {
+  display: inline-flex !important;
+  align-items: center;
+  visibility: visible !important;
+  width: auto;
+  aspect-ratio: auto;
+}
+
+#toolbarViewerRight
+  > .vscodePinnedEditorTool
+  > :is(#editorHighlightButton, #editorInkButton) {
+  width: auto;
+  aspect-ratio: auto;
+  padding-inline: 7px;
+  gap: 5px;
+}
+
+#toolbarViewerRight
+  > .vscodePinnedEditorTool
+  > :is(#editorHighlightButton, #editorInkButton)
+  > span {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.vscodePinnedEditorTool > .vscodeEditorSettingsButton {
+  width: 20px;
+  min-width: 20px;
+  aspect-ratio: auto;
+  border-inline-start: 1px solid var(--toolbar-border-color);
+}
+
+.vscodePinnedEditorTool > .vscodeEditorSettingsButton::before {
+  width: 12px;
+  height: 12px;
+  -webkit-mask-image: var(--toolbarButton-menuArrow-icon);
+  mask-image: var(--toolbarButton-menuArrow-icon);
 }
